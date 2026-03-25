@@ -1,0 +1,118 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}
+Service Section
+{% endblock %}
+
+{% block body %}
+<div class="content-page">
+  <div class="content">
+    <div class="container-fluid">
+      {% if messages %}
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+      {% endfor %}
+      {% endif %}
+
+
+      <!-- Page Title -->
+      <div class="row">
+        <div class="col-12">
+          <div class="page-title-box">
+            <h4 class="page-title"> Profile </h4>
+          </div>
+        </div>
+      </div>
+
+      <div class="row justify-content-center">
+  <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+
+    <div class="card shadow border-0 rounded-4 overflow-hidden">
+
+      <!-- Header -->
+      <div class="card-header text-center bg-success text-white py-5 position-relative">
+
+        {% if user.profile_photo %}
+          <img src="{{ user.profile_photo.url }}"
+               class="rounded-circle border border-4 border-white shadow"
+               width="130" height="130"
+               style="object-fit: cover;">
+        {% else %}
+          <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto shadow"
+               style="width:130px;height:130px;">
+            <i class="mdi mdi-account-outline text-success" style="font-size:65px;"></i>
+          </div>
+        {% endif %}
+
+        <h4 class="mt-3 mb-1 fw-bold">{{ user.username }}</h4>
+        <p>{{ user.email }}</p>
+      </div>
+
+      <!-- Body -->
+      <div class="card-body px-4 px-md-5 py-4">
+
+        <div class="row gy-3">
+
+          <div class="col-12 ">
+            <div class="p-3 bg-light rounded-3 h-100">
+              <small class="text-muted d-block mb-1">
+                <i class="mdi mdi-account-outline me-1"></i> First Name:
+              </small>
+              <span class="fw-semibold">
+                {{ user.first_name|default:"Not Provided" }}
+              </span>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="p-3 bg-light rounded-3 h-100">
+              <small class="text-muted d-block mb-1">
+                <i class="mdi mdi-account-outline me-1"></i> Last Name:
+              </small>
+              <span class="fw-semibold">
+                {{ user.last_name|default:"Not Provided" }}
+              </span>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="p-3 bg-light rounded-3">
+              <small class="text-muted d-block mb-1">
+                <i class="mdi mdi-email-outline me-1"></i> Email:
+              </small>
+              <span class="fw-semibold">
+                {{ user.email }}
+              </span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="card-footer bg-white text-center py-4 border-0">
+        <a href="{% url 'editProfile' %}" class="btn btn-success  shadow-sm">
+          <i class="mdi mdi-account-edit-outline me-1"></i> Edit Profile
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+       
+
+
+
+
+
+    </div>
+  </div>
+</div>
+{% endblock %}

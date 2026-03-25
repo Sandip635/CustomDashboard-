@@ -1,0 +1,49 @@
+# Make django_app customDashboard and Copy and then register customDashboard inside settings.py  using AUTH_USER_MODEL
+copy url, views, model, forms
+
+# Make template folder and Copy dashboard Templates  and also Configuration in settings.py TEMPLATES 
+dashbaord/templates 
+
+# Make Static folder and Copy static folder
+
+
+
+
+# Install dotenv for .env file 
+pip install python-dotenv
+
+# Create .env file and Inside .env file
+EMAIL_HOST_USER=’your_email@gmail.com’
+EMAIL_HOST_PASSWORD=’your_app_password’
+
+
+# Inside Settings.py 
+from dotenv import load_dotenv
+
+# SMTP Configuration
+load_dotenv()
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
+
+
+# For static file Configuration, Install pillow also using pip install pillow
+import os 
+STATIC_URL = 'static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')] 
+
+
+#Custom User Configuration 
+AUTH_USER_MODEL='customDashboard.CustomUser'
+
+# Media files (User-uploaded files like photos, videos, PDFs)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+

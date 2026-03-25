@@ -1,0 +1,177 @@
+{% extends "dashboard/base.html" %}
+
+{% block body %}
+<div class="container mt-2">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+
+            <!-- Flash Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-primary text-white text-center py-3 rounded-top-4">
+                    <h4 class="mb-0">Change Password</h4>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <!-- Django form errors -->
+                        {% if form.errors %}
+                            <div class="alert alert-danger">
+                                <strong>Error:</strong> Please correct the errors below.
+                            </div>
+                        {% endif %}
+
+                        <!-- OLD PASSWORD -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Current Password</label>
+                            <div class="input-group">
+                                {{ form.old_password }}
+                                <button type="button" class="btn btn-outline-secondary password-toggle" id="oldPasswordToggle">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.old_password.errors %}
+                                <small class="text-danger">{{ form.old_password.errors.0 }}</small>
+                            {% endif %}
+                        </div>
+
+                        <!-- NEW PASSWORD -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">New Password</label>
+                            <div class="input-group">
+                                {{ form.new_password1 }}
+                                <button type="button" class="btn btn-outline-secondary password-toggle" id="newPasswordToggle">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.new_password1.errors %}
+                                <small class="text-danger">{{ form.new_password1.errors.0 }}</small>
+                            {% endif %}
+                        </div>
+
+                        <!-- CONFIRM PASSWORD -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Confirm New Password</label>
+                            <div class="input-group">
+                                {{ form.new_password2 }}
+                                <button type="button" class="btn btn-outline-secondary password-toggle" id="confirmPasswordToggle">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.new_password2.errors %}
+                                <small class="text-danger">{{ form.new_password2.errors.0 }}</small>
+                            {% endif %}
+                        </div>
+
+                        <button class="btn btn-primary w-100 py-2 mt-2 rounded-3 fw-semibold">
+                            Update Password
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Add Font Awesome for eye icons -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Password toggle functionality
+        const oldPasswordToggle = document.getElementById('oldPasswordToggle');
+        const newPasswordToggle = document.getElementById('newPasswordToggle');
+        const confirmPasswordToggle = document.getElementById('confirmPasswordToggle');
+        
+        // Get password input fields
+        const oldPasswordInput = document.querySelector('input[name="old_password"]');
+        const newPasswordInput = document.querySelector('input[name="new_password1"]');
+        const confirmPasswordInput = document.querySelector('input[name="new_password2"]');
+
+        // Add password toggle functionality
+        oldPasswordToggle.addEventListener('click', function() {
+            togglePasswordVisibility(oldPasswordInput, oldPasswordToggle);
+        });
+
+        newPasswordToggle.addEventListener('click', function() {
+            togglePasswordVisibility(newPasswordInput, newPasswordToggle);
+        });
+
+        confirmPasswordToggle.addEventListener('click', function() {
+            togglePasswordVisibility(confirmPasswordInput, confirmPasswordToggle);
+        });
+
+        function togglePasswordVisibility(input, toggle) {
+            if (input.type === 'password') {
+                input.type = 'text';
+                toggle.innerHTML = '<i class="fas fa-eye-slash"></i>';
+            } else {
+                input.type = 'password';
+                toggle.innerHTML = '<i class="fas fa-eye"></i>';
+            }
+        }
+        
+        // Fix for hiding default browser password toggle
+        const style = document.createElement('style');
+        style.textContent = `
+            input[type="password"]::-ms-reveal,
+            input[type="password"]::-ms-clear {
+                display: none;
+            }
+        `;
+        document.head.appendChild(style);
+    });
+</script>
+
+<style>
+    .password-toggle {
+        cursor: pointer;
+        border-left: none;
+        min-width: 45px;
+    }
+    
+    /* Fix input field styling */
+    .input-group {
+        width: 100%;
+    }
+    
+    .input-group input {
+        flex: 1;
+    }
+    
+    /* Ensure all inputs have consistent styling */
+    .form-control {
+        width: 100% !important;
+    }
+    
+    /* Fix for Django form inputs */
+    .input-group > .form-control {
+        position: relative;
+        flex: 1 1 auto;
+        width: 1% !important;
+        min-width: 0;
+    }
+    
+    /* Override any width restrictions */
+    input[name="old_password"],
+    input[name="new_password1"],
+    input[name="new_password2"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+</style>
+{% endblock %}

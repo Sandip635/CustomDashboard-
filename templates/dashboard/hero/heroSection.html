@@ -1,0 +1,278 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}
+Hero Section
+{% endblock %}
+
+{% block body %}
+<div class="content-page">
+  <div class="content">
+    <div class="container-fluid">
+      {% if messages %}
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+      {% endfor %}
+      {% endif %}
+
+
+      <!-- Page Title -->
+      <div class="row">
+        <div class="col-12">
+          <div class="page-title-box">
+            <h4 class="page-title"> Hero Section </h4>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Hero Section  Button -->
+      <div class="mb-3 d-flex justify-content-end">
+        <button class="btn btn-success" type="button" data-bs-toggle="offcanvas" data-bs-target="#addProduct">
+          <i class="mdi mdi-plus-circle me-2"></i>Add Hero Section 
+        </button>
+      </div>
+
+      <!--  Hero Section Table -->
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-centered w-100 dt-responsive nowrap">
+                  <thead class="table-light">
+                    <tr>
+                      <th>S.N</th>
+                      <th> Page </th>
+                      <th>Title</th>
+                      <th>Sub Title</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for other in other_hero %}
+                    <tr>
+                      <td>{{ forloop.counter }}</td>
+                      <td class="no-mb">{{ other.page }}</td>
+                      <td>{{ other.title | truncatechars:30}}</td>
+                      <td>{{ other.sub_title | truncatechars:30}}</td>
+                      <td>
+                        <div class="d-flex align-items-center gap-2">
+
+                          <!-- See Detail Icon -->
+
+                           <button type="button" class="btn btn-sm p-0 border-0 bg-transparent " data-bs-toggle="modal"
+                            data-bs-target="#homeDetail-{{ other.id }}" style="margin-top:4px;">
+                            <i class="mdi mdi-eye fs-4"></i>
+                          </button>
+                          
+
+
+                          <!-- Edit Icon -->
+                          <span style="cursor:pointer;" data-bs-toggle="offcanvas"
+                            data-bs-target="#editHero-{{ other.id }}">
+                            <i class="mdi mdi-square-edit-outline fs-5"></i>
+                          </span>
+
+                          <!-- Delete Icon -->
+                          <button type="button" class="btn btn-sm p-0 border-0 bg-transparent" data-bs-toggle="modal"
+                            data-bs-target="#deleteHero-{{ other.id }}">
+                            <i class="mdi mdi-delete fs-5 text-danger"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                      <td colspan="6" class="text-center">No Hero Sections Found.</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Add  Hero Section Offcanvas -->
+  <div class="offcanvas offcanvas-end" id="addProduct" tabindex="-1" style="width: 400px;">
+    <div class="offcanvas-header">
+      <h5>Add Hero Section </h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+      <form method="POST" action="{% url 'createHeroSection' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+       
+        <div class="mb-3">
+          <label class="form-label">Page:</label>
+          {{ form.page }}
+        </div>
+
+         <div class="mb-3">
+          <label class="form-label"> Title: </label>
+          {{ form.title }}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Sub title:</label>
+          {{ form.sub_title }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Image:</label>
+          {{ form.image }}
+        </div>
+        
+        <button class="btn btn-danger" type="submit">Add Hero </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Hero Section Offcanvas -->
+  {% for item in other_heroForms %}
+  <div class="offcanvas offcanvas-end" id="editHero-{{ item.hero.id }}" tabindex="-1" style="width: 400px;">
+    <div class="offcanvas-header">
+      <h5>Edit Hero Section </h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+      <form action="{% url 'editHeroSection' item.hero.id %}" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+      
+
+         <div class="mb-3">
+          <label class="form-label">Page:</label>
+          {{ item.form.page }}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Title:</label>
+          {{ item.form.title }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Sub Title:</label>
+          {{ item.form.sub_title }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Current Image:</label>
+          {% if item.form.image %}
+          <img src="{{ item.hero.image.url }}" alt="Current" style="max-height: 100px;" class="d-block mb-2">
+          {% endif %}
+          <label class="form-label">New Image (optional):</label>
+          {{ item.form.image }}
+        </div>
+         
+        <button class="btn btn-danger" type="submit">Update Home</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+
+
+  {% for item in other_heroForms %}
+  <!-- Delete  Hero Section  Modal -->
+  <div id="deleteHero-{{ item.hero.id }}" class="modal fade" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content">
+        <div class="modal-header bg-danger">
+          <h5 class="modal-title text-white">Delete Hero Section </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          Are you sure you want to delete this hero section?
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <a href="{% url 'deleteHeroSection' item.hero.id %}" class="btn btn-danger">Yes, Delete</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+ 
+  <!-- Detail Hero Section  Modal -->
+{% for item in other_heroForms %}
+<div id="homeDetail-{{ item.hero.id }}" class="modal fade" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <!-- Modal Header -->
+      <div class="modal-header bg-danger">
+        <h5 class="modal-title text-white"> Hero Section Detail</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-body">
+        <div class="container-fluid">
+          <div class="row g-4">
+
+            <!-- LEFT SIDE -->
+            <div class="col-lg-6 col-md-12">
+              
+              
+              <!-- Page -->
+              <div class="mb-4">
+                <h6 class="text-muted text-uppercase mb-2">Page:</h6>
+                <div class="fs-5">{{ item.hero.page }}</div>
+              </div>
+
+              <!-- Image -->
+              <div class="mb-4">
+                <h6 class="text-muted text-uppercase mb-3">Image:</h6>
+                <img src="{{ item.hero.image.url }}"
+                     alt="{{ item.hero.sub_title }}"
+                     class="img-fluid rounded-4 shadow-sm w-100"
+                     style="max-height:350px; object-fit:cover;">
+              </div>
+
+            </div>
+
+            <!-- RIGHT SIDE -->
+            <div class="col-lg-6 col-md-12">
+
+              <!-- Title (CKEditor Content) -->
+              <div class="mb-4">
+                <h6 class="text-muted text-uppercase mb-3">Title:</h6>
+                <div class="fs-5">{{ item.hero.title }}</div>
+              </div>
+
+              <!-- Sub Title  -->
+              <div class="mb-4">
+                <h6 class="text-muted text-uppercase mb-2">Sub Title:</h6>
+                <div class="fs-5">{{ item.hero.sub_title }}</div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+        <a href="" class="btn btn-success">
+          ← Back
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endfor %}
+  
+
+
+</div>
+{% endblock %}
